@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>QR chatBot</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+body{
+    font-family: Arial;
+    background: linear-gradient(135deg,#d3cdda,#e4e5e79c);
+    display: flex;
+    align-items: center;
+    height: 100vh;
+    justify-content: center;
+    margin: 0;
+}
+
+.chat-container{
+    width: 500px;
+    background-color: cornsilk;
+    border-radius: 10px;
+    box-shadow :0 4px 10px black;
+    padding: 10px;
+    text-align: center;
+}
+
+.chat-container img{
+    width: 100px;
+    margin-bottom: 10px;
+}
+
+#chat{
+    height: 400px;
+    overflow: auto;
+    border: 1px solid black;
+    border-radius: 10px;
+    padding: 10px;
+}
+
+.message{
+    margin: 10px;
+    font-size: 16px;
+}
+.user{
+    text-align: right;
+}
+.bot{
+    text-align: left;
+    color: rgb(32, 103, 166);
+}
+
+.input-area{
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+input{
+    width:250px;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid black;
+}
+
+button{
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="chat-container">
+    <img src="https://cdn-icons-png.flaticon.com/512/4712/4712027.png">
+    <h2>AI QR code chatBot</h2>
+    <div id="chat"></div>
+
+    <div class="input-area">
+        <input type="text" id="inputlink" placeholder="enter the website link">
+        <button onclick="generateQR()">Send</button>
+    </div>
+</div>
+
+<script>
+
+function generateQR() {
+
+    const inputField = document.getElementById("inputlink");
+    const input = inputField.value;
+    const chat = document.getElementById("chat");
+
+    const text = input.trim().toLowerCase();
+
+    // user message
+    if (text !== "") {
+        const userMsg = document.createElement("div");
+        userMsg.className = "message user";
+        userMsg.innerText = input;
+        chat.appendChild(userMsg);
+    }
+
+    const botMsg = document.createElement("div");
+    botMsg.className = "message bot";
+
+    if (text === "") {
+        botMsg.innerText = "Enter something!";
+    } 
+    else if (text === "hi" || text === "hello") {
+        botMsg.innerText = "Hello Hu QR ChatBot chu. Hu tamari help kari saku chu ";
+    } 
+    else {
+        try {
+            let url = input.trim();
+
+            // ❗ invalid input reject
+            if (!url.includes(".") || url.includes(" ")) {
+                throw "Invalid URL";
+            }
+
+            // add https
+            if (!url.startsWith("http://") && !url.startsWith("https://")) {
+                url = "https://" + url;
+            }
+
+            // add www (mobile compatibility)
+            if (!url.includes("www.")) {
+                url = url.replace("https://", "https://www.");
+            }
+
+            // final check
+            new URL(url);
+
+            botMsg.innerText = "Here is your QR code ";
+
+            const qrBox = document.createElement("div");
+            qrBox.style.marginTop = "10px";
+            qrBox.style.display = "flex";
+            qrBox.style.justifyContent = "center";
+
+            botMsg.appendChild(qrBox);
+
+            new QRCode(qrBox, {
+                text: url,
+                width: 200,
+                height: 200,
+                colorDark: "#000000",
+                colorLight: "#ffffff"
+            });
+
+        } catch (error) {
+            botMsg.innerText = "Please enter valid link (example: google.com)";
+        }
+    }
+
+    chat.appendChild(botMsg);
+    chat.scrollTop = chat.scrollHeight;
+
+    inputField.value = "";
+}
+
+// Enter key support
+document.getElementById("inputlink").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+        generateQR();
+    }
+});
+
+</script>
+
+</body>
+</html> 
